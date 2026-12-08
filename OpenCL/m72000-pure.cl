@@ -15,7 +15,7 @@
 
 // The bridge hands the crate a full record with room for 32 outputs, but only the MD4 of each output
 // is ever compared, so the bridge hashes them on the host and only the digests come back here. Sync
-// with src/modules/module_74000.c and src/bridges/bridge_rust_generic_hash.c.
+// with include/bridge_generic.h, which a kernel cannot include.
 
 typedef struct
 {

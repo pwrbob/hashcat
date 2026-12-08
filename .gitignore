@@ -29,8 +29,6 @@ pcfgdbs/**
 lib/*.a
 bridges/*.dll
 bridges/*.so
-bridges/subs/*.dll
-bridges/subs/*.so
 modules/*.dll
 modules/*.so
 feeds/*.dll
