@@ -19,6 +19,27 @@ typedef struct
 
 } generic_io_t;
 
+// What the device holds for one candidate of a bridge whose outputs are digested before they are
+// transferred. A bridge works on a record with room for 32 outputs of 256 bytes, but the comparison
+// only ever looks at the MD4 of each output, so digesting them brings a candidate down from 8584 bytes
+// to 776.
+//
+// Sync with OpenCL/m72000-pure.cl, which declares the same struct: a kernel cannot include this header.
+
+typedef struct
+{
+  // input
+
+  u32 pw_buf[64];
+  u32 pw_len;
+
+  // output
+
+  u32 out_cnt;
+  u32 out_dgst[32][4];
+
+} generic_io_dgst_tmp_t;
+
 // Return the retained hash line, or the self-test or empty benchmark fallback.
 static inline const char *generic_hash_original (const hashconfig_t *hashconfig, const hashinfo_t *hash_info, const generic_io_t *generic_io)
 {

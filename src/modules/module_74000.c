@@ -44,23 +44,8 @@ static const char *ST_HASH        = "33522b0fd9812aa68586f66dba7c17a8ce64344137f
 static const char *module_bridge_name    (MAYBE_UNUSED const hashconfig_t *hashconfig, MAYBE_UNUSED const user_options_t *user_options, MAYBE_UNUSED const user_options_extra_t *user_options_extra) { return BRIDGE_NAME;     }
 static u64         module_bridge_type    (MAYBE_UNUSED const hashconfig_t *hashconfig, MAYBE_UNUSED const user_options_t *user_options, MAYBE_UNUSED const user_options_extra_t *user_options_extra) { return BRIDGE_TYPE;     }
 
-// What the device holds for one candidate. The crate is handed a full record with 32 output slots,
-// but the bridge reduces each output to its MD4 before it goes back, so only the digests travel. See
-// src/bridges/bridge_rust_generic_hash.c.
-
-typedef struct
-{
-  // input
-
-  u32 pw_buf[64];
-  u32 pw_len;
-
-  // output
-
-  u32 out_cnt;
-  u32 out_dgst[32][4];
-
-} generic_io_dgst_tmp_t;
+// What the device holds for one candidate, from include/bridge_generic.h, which the bridge's bindings
+// are generated from as well.
 
 static u64 module_tmp_size (MAYBE_UNUSED const hashconfig_t *hashconfig, MAYBE_UNUSED const user_options_t *user_options, MAYBE_UNUSED const user_options_extra_t *user_options_extra)
 {
@@ -76,7 +61,7 @@ static u64 module_esalt_size (MAYBE_UNUSED const hashconfig_t *hashconfig, MAYBE
   return esalt_size;
 }
 
-// A plugin such as dynamic_hash brings no self-test hash, so -b cannot borrow the self-test salt. The
+// A plugin such as rust_dynamic_hash brings no self-test hash, so -b cannot borrow the self-test salt. The
 // benchmark gets an empty hash and salt of its own instead, with the one iteration that makes the
 // loop call the bridge at all.
 

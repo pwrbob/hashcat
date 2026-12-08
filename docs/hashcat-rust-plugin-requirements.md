@@ -37,7 +37,7 @@ This document explains how to build and use the hashcat Rust plugin on Linux, Wi
    make linux
    ```
 
-   This builds the Rust bridge and default plugin automatically. To verify, run:
+   This builds the Rust bridge plugin along with everything else, into `bridges/bridge_rust_generic_hash.so`. To verify, run:
 
    ```
    ./hashcat.bin -m 74000 -b
@@ -45,24 +45,23 @@ This document explains how to build and use the hashcat Rust plugin on Linux, Wi
 
 4. **Customize the plugin**
 
-   Edit `Rust/bridges/generic_hash/src/generic_hash.rs` to fit your needs. Typically, you only need to adjust:
+   Edit `Rust/bridges/rust_generic_hash/src/generic_hash.rs` to fit your needs. Typically, you only need to adjust:
 
    - `ST_HASH`
    - `ST_PASS`
-   - The `calc_hash` function
+   - The `calc_hash` function of the `Bridge` implementation
+
+   The crate's directory name is the name the mode asks for: a crate in `Rust/bridges/<name>/` is built into `bridges/bridge_<name>.so`, which is what a mode declaring `BRIDGE_NAME = "<name>"` loads.
 
    You can also add unit tests before building. Run them with `cargo test`.
-
-   Plugins built against the current `hashcat-sys` export `GENERIC_ESALT_PACKED` and receive hash and salt bytes in length-prefixed records. Rebuild older plugins against the current `hashcat-sys` before loading them.
 
 5. **Build the customized plugin**
 
    ```
-   cd Rust/bridges/generic_hash
-   cargo build --release
+   make
    ```
 
-   This produces `libgeneric_hash.so` in `Rust/bridges/generic_hash/target/release`.
+   The plugin is rebuilt whenever its crate, or the `hashcat-sys` crate it links, has changed.
 
 6. **Run hashcat**
 
@@ -72,11 +71,7 @@ This document explains how to build and use the hashcat Rust plugin on Linux, Wi
 
    (Add rules or use another attack mode as needed.)
 
-   If you moved or renamed `libgeneric_hash.so`, specify it with:
-
-   ```
-   --bridge-parameter1 /path/to/libgeneric_hash.so
-   ```
+   There is nothing to point at: the mode loads the plugin by name from `bridges/`.
 
 ## Windows
 
@@ -96,7 +91,7 @@ This document explains how to build and use the hashcat Rust plugin on Linux, Wi
    make win
    ```
 
-   To confirm the bridge was built, run:
+   This adds the `x86_64-pc-windows-gnu` target to the toolchain, builds the plugin and writes `bridges/bridge_rust_generic_hash.dll`. To confirm the bridge was built, run:
 
    ```
    hashcat -m 74000 -b
@@ -104,30 +99,19 @@ This document explains how to build and use the hashcat Rust plugin on Linux, Wi
 
 3. **Customize the plugin**
 
-   Edit `Rust/bridges/generic_hash/src/generic_hash.rs`, modifying:
+   Edit `Rust/bridges/rust_generic_hash/src/generic_hash.rs`, modifying:
 
    - `ST_HASH`
    - `ST_PASS`
-   - The `calc_hash` function
+   - The `calc_hash` function of the `Bridge` implementation
 
    Optionally, add unit tests and run them with `cargo test`.
 
 4. **Build the customized plugin**
 
-   Add a Windows target to the Rust toolchain (you only have to do this once):
-
    ```
-   rustup target add x86_64-pc-windows-gnu
+   make win
    ```
-
-   Then:
-
-   ```
-   cd Rust/bridges/generic_hash
-   cargo build --release --target x86_64-pc-windows-gnu
-   ```
-
-   This produces `generic_hash.dll` in `Rust/bridges/generic_hash/target/x86_64-pc-windows-gnu/release`.
 
 5. **Run hashcat**
 
@@ -135,24 +119,9 @@ This document explains how to build and use the hashcat Rust plugin on Linux, Wi
    hashcat -a 0 -m 74000 hashfile wordlist
    ```
 
-   If you moved or renamed `generic_hash.dll`, specify it with:
-
-   ```
-   --bridge-parameter1 /path/to/generic_hash.dll
-   ```
-
 ## macOS
 
-Hashcat does not provide prebuilt macOS binaries, so both the bridge and plugin must be built locally.
+Hashcat does not provide prebuilt macOS binaries, so the bridge plugin is built locally.
 
 1. Follow the same steps as in the **Linux** section.
-2. On macOS, Rust produces `.dylib` files. After building a customized plugin with `cargo build --release`, either:
-   - Rename:
-     ```
-     mv Rust/bridges/generic_hash/target/release/libgeneric_hash.dylib \
-        Rust/bridges/generic_hash/target/release/libgeneric_hash.so
-     ```
-   - Or run hashcat with:
-     ```
-     --bridge-parameter1 /path/to/libgeneric_hash.dylib
-     ```
+2. Rust produces a `.dylib`, and the build copies it to `bridges/bridge_rust_generic_hash.so`, which is the name the mode loads.

@@ -2,8 +2,8 @@
  * Author......: See docs/credits.txt
  * License.....: MIT
  */
+mod bridge;
 mod eval;
-mod interop;
 mod parse;
 
 #[cfg(test)]

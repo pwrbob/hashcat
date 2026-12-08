@@ -1745,9 +1745,6 @@ clean:
 	$(RM) -rf bridges/*.dSYM
 	$(RM) -rf feeds/*.dSYM
 	$(RM) -rf *.dSYM
-	$(RM) -f bridges/subs/*.dll
-	$(RM) -f bridges/subs/*.so
-	$(RM) -f bridges/subs/*.su
 	$(RM) -f bridges/*.dll
 	$(RM) -f bridges/*.so
 	$(RM) -f bridges/*.su
@@ -1989,9 +1986,9 @@ install_python: install_shared
 	$(INSTALL) -m 755 -d                                                    $(DESTDIR)$(SHARED_FOLDER)/Python
 	$(FIND) Python/   -mindepth 1 -type f -name '*.py' -execdir $(INSTALL) -m 644 {} $(DESTDIR)$(SHARED_FOLDER)/Python/{} \;
 
-## bridges/subs holds the Rust crates the generic_hash bridge loads, and rules/ holds hybrid/, so both
-## walk with -exec rather than -execdir. -execdir passes the recipe ./basename, which installs a file
-## from a subdirectory into the parent and leaves the subdirectory empty.
+## rules/ holds hybrid/, which is a subdirectory, so this walks with -exec rather than -execdir.
+## -execdir passes the recipe ./basename, which installs a file from a subdirectory into the parent and
+## leaves the subdirectory empty.
 
 .PHONY: install_bridges
 install_bridges: install_shared bridges

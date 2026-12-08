@@ -3,4 +3,3 @@
  * License.....: MIT
  */
 mod generic_hash;
-mod interop;
